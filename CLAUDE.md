@@ -1,5 +1,15 @@
 # Consignes permanentes
 
+## B-rolls : l'image doit suivre la voix off
+
+Chaque fois que Halim demande des B-rolls, **chaque plan doit montrer exactement ce que dit la voix off au même moment**. Un B-roll qui ne colle pas à la phrase dite ne sert à rien.
+
+- Exemple : si la voix off dit « je mets le casque sur mes oreilles », le plan montre une personne en train de mettre le casque sur ses oreilles. Pas un plan d'ambiance, pas le casque posé sur une table.
+- Découper le script de la voix off phrase par phrase (ou groupe de mots), puis écrire **un plan par phrase** qui illustre littéralement l'action, l'objet ou le bénéfice cité.
+- Présenter le découpage sous forme de tableau : phrase de la voix off → plan à l'image (action précise, cadrage, durée calée sur la phrase).
+- Vérifier chaque ligne avant de livrer : si l'image ne montre pas ce que dit la phrase, réécrire le plan.
+- Les règles de voix off ci-dessous s'appliquent aussi (voix de sa bibliothèque, toujours demander laquelle).
+
 ## Voix off (ElevenLabs)
 
 Chaque fois que Halim demande de générer une voix off :
