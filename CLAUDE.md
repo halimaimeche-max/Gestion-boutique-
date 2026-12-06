@@ -16,4 +16,4 @@ Voix ajoutées à sa bibliothèque (décembre 2026) :
 | Lea – UGC creator | Français, femme, punchy TikTok | `KSyQzmsYhFbuOhqj1Xxv` |
 | Chris Basetta – Smiley and Engaging | Italien, homme | `t3hJ92dgZhDVtsff084B` |
 
-La bibliothèque contient aussi des voix ajoutées avant (Voix Nicolas Petit, Mr. Magoo, Adriatico, Valerio, Alberto Rodriguez) : toujours relire la liste à jour avant de proposer.
+Ne proposer que ces voix ajoutées (pas les voix par défaut d'ElevenLabs comme Roger, Sarah, etc.). Toujours relire la liste à jour avant de proposer, au cas où Halim en aurait ajouté ou supprimé.
