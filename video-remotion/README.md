@@ -11,3 +11,12 @@ npm install
 npx remotion studio          # aperçu
 npx remotion render src/index.ts Video out/video-animee.mp4
 ```
+
+## `texte-anime/` — vidéo sans voix, à partir d'un texte
+
+Chaque phrase du tableau `SCENES` (dans `src/Motion.tsx`) devient une scène : mots qui apparaissent au rythme de lecture,
+mots-clés en gros (`hot`), couleur de fond et illustration animée (`icon`). Rendu : `motion-ecommerce.mp4`.
+
+```bash
+cd texte-anime && npm install && npx remotion render src/index.ts Motion out/video.mp4
+```
