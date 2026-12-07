@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence, useScroll, useMotionValueEvent, useMotionValue, useSpring, useInView, animate } from 'motion/react'
 
 const STORE = 'https://solevitaufficiale.it/products/cuscino-solevita-3-0'
 const calm = [0.16, 1, 0.3, 1]
@@ -39,10 +39,47 @@ const FAQ = [
 const eur = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })
 
 const reveal = {
-  initial: { opacity: 0, y: 28 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-80px' },
-  transition: { duration: 0.8, ease: calm },
+  initial: { opacity: 0, y: 70, filter: 'blur(10px)' },
+  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  viewport: { once: true, amount: 0.3 },
+  transition: { duration: 1.1, ease: calm },
+}
+const lift = { whileHover: { y: -8, transition: { type: 'spring', stiffness: 300, damping: 20 } } }
+
+/* Alterne automatiquement les deux hauteurs tant que personne n'a cliqué. */
+function useCycle(auto) {
+  const [mode, setMode] = useState('lato')
+  useEffect(() => {
+    if (!auto) return
+    const t = setInterval(() => setMode(m => (m === 'lato' ? 'schiena' : 'lato')), 2600)
+    return () => clearInterval(t)
+  }, [auto])
+  return [mode, setMode]
+}
+
+/* Bouton qui se laisse attirer par le curseur. */
+function Magnetic({ children, ...rest }) {
+  const x = useSpring(useMotionValue(0), { stiffness: 200, damping: 14 })
+  const y = useSpring(useMotionValue(0), { stiffness: 200, damping: 14 })
+  const move = e => {
+    const r = e.currentTarget.getBoundingClientRect()
+    x.set((e.clientX - r.left - r.width / 2) * 0.3)
+    y.set((e.clientY - r.top - r.height / 2) * 0.4)
+  }
+  return <motion.a {...rest} style={{ x, y }} onMouseMove={move} onMouseLeave={() => { x.set(0); y.set(0) }} whileTap={{ scale: 0.95 }}>{children}</motion.a>
+}
+
+/* Prix qui défile jusqu'à sa valeur quand il arrive à l'écran. */
+function CountUp({ value }) {
+  const ref = useRef(null)
+  const seen = useInView(ref, { once: true, amount: 0.6 })
+  const [v, setV] = useState(0)
+  useEffect(() => {
+    if (!seen) return
+    const c = animate(0, value, { duration: 1.4, ease: calm, onUpdate: setV })
+    return () => c.stop()
+  }, [seen, value])
+  return <span ref={ref}>{eur(seen ? v : 0)}</span>
 }
 
 function pillowPath(L, D, R) {
@@ -66,25 +103,21 @@ function Section({ mode = 'lato', intro = false, fill = 'var(--pillow)' }) {
       <motion.rect x="236" width="260" height="40" rx="20" className="body" initial={false} animate={{ y: m.head - 20 }} transition={spring} />
       <motion.rect x="472" width="240" rx="44" className="body" initial={false} animate={{ y: m.head - 48, height: 250 - (m.head - 48) }} transition={spring} />
       <motion.circle cx="220" r="55" className="body" initial={false} animate={{ cy: m.head }} transition={spring} />
-      {intro && (
-        <motion.path d="M150 70 Q300 40 640 20" className="bent"
-          initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ delay: 1.4, duration: 0.8 }} />
-      )}
       <motion.line x1="150" x2="640" className="align" initial={intro ? { pathLength: 0, y1: m.head, y2: m.head } : false}
         animate={{ pathLength: 1, y1: m.head, y2: m.head }}
-        transition={intro ? { pathLength: { delay: 0.5, duration: 1.3, ease: calm } } : spring} />
+        transition={intro ? { pathLength: { delay: 0.9, duration: 1.4, ease: calm }, default: spring } : spring} />
     </svg>
   )
 }
 
 function PillowFront({ hex }) {
   return (
-    <svg viewBox="0 0 400 260" className="front" role="img" aria-label="Cuscino Solevita, vista frontale">
+    <motion.svg key={hex} initial={{ scale: 0.9, rotate: -3 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 12 }} viewBox="0 0 400 260" className="front" role="img" aria-label="Cuscino Solevita, vista frontale">
       <ellipse cx="200" cy="236" rx="170" ry="12" className="shadow" />
       <motion.rect x="30" y="40" width="340" height="180" rx="46" animate={{ fill: hex }} transition={{ duration: 0.5 }} className="front-body" />
       <path d="M50 110 C140 90 260 90 350 110" className="seam" />
       <path d="M50 160 C140 180 260 180 350 160" className="seam" />
-    </svg>
+    </motion.svg>
   )
 }
 
@@ -100,7 +133,7 @@ function Header({ count, openCart }) {
         <a href="#domande">Domande</a>
       </nav>
       <button className="cart-btn" onClick={openCart} aria-label={`Carrello, ${count} articoli`}>
-        Carrello <span className="badge">{count}</span>
+        Carrello <motion.span key={count} className="badge" initial={{ scale: 1.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 12 }}>{count}</motion.span>
       </button>
     </header>
   )
@@ -108,31 +141,39 @@ function Header({ count, openCart }) {
 
 function Hero() {
   const words = ['Svegliati', 'senza', 'dolore.']
+  const [mode] = useCycle(true)
   return (
     <section className="hero band" id="inizio">
       <div className="hero-text">
         <h1>
           {words.map((w, i) => (
-            <motion.span key={w} className="w" initial={{ opacity: 0, y: '0.4em' }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.12, duration: 0.9, ease: calm }}>{w}</motion.span>
+            <span key={w} className="mask">
+              <motion.span className="w" initial={{ y: '110%', rotate: 6 }} animate={{ y: 0, rotate: 0 }}
+                transition={{ delay: 0.2 + i * 0.18, duration: 1.2, ease: calm }}>{w}</motion.span>
+            </span>
           ))}
         </h1>
-        <motion.p className="lead" {...reveal} transition={{ delay: 0.5, duration: 0.8, ease: calm }}>
+        <motion.p className="lead" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 1, ease: calm }}>
           Spesso il problema non è il collo: è un cuscino che lo tiene piegato 7–8 ore a notte.
           Solevita 3.0 ha due altezze in un solo cuscino. Lo giri e si adatta a come dormi.
         </motion.p>
-        <motion.div className="hero-cta" {...reveal} transition={{ delay: 0.65, duration: 0.8, ease: calm }}>
-          <a className="btn" href="#offerte">Scegli il tuo cuscino · da {eur(59.9)}</a>
+        <motion.div className="hero-cta" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 1, ease: calm }}>
+          <Magnetic className="btn" href="#offerte">Scegli il tuo cuscino · da {eur(59.9)}</Magnetic>
           <ul className="assure">
             <li>Spedizione gratuita in Italia</li>
             <li>60 notti di prova</li>
           </ul>
         </motion.div>
       </div>
-      <div className="hero-pic">
-        <Section intro />
-        <p className="caption"><span className="key-bent" /> collo piegato su un cuscino troppo alto · <span className="key-align" /> testa e colonna in linea</p>
-      </div>
+      <motion.div className="hero-pic" initial={{ opacity: 0, scale: 0.9, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ delay: 0.3, duration: 1.3, ease: calm }}>
+        <AnimatePresence mode="wait">
+          <motion.span key={mode} className="chip" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.35 }}>
+            {MODES[mode].label} · {MODES[mode].cm} cm
+          </motion.span>
+        </AnimatePresence>
+        <Section mode={mode} intro />
+        <p className="caption"><span className="key-align" /> testa e colonna in linea, in entrambe le posizioni</p>
+      </motion.div>
     </section>
   )
 }
@@ -148,7 +189,7 @@ function Problem() {
       <motion.h2 {...reveal}>Hai già cambiato cuscino più volte?</motion.h2>
       <div className="compare">
         {rows.map(([t, d], i) => (
-          <motion.div key={t} className={`cmp${i === 2 ? ' ours' : ''}`} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }}>
+          <motion.div key={t} className={`cmp${i === 2 ? ' ours' : ''}`} {...reveal} {...lift} transition={{ ...reveal.transition, delay: i * 0.08 }}>
             <h3>{t}</h3><p>{d}</p>
           </motion.div>
         ))}
@@ -158,7 +199,9 @@ function Problem() {
 }
 
 function Heights() {
-  const [mode, setMode] = useState('lato')
+  const [auto, setAuto] = useState(true)
+  const [mode, setMode] = useCycle(auto)
+  const pick = k => { setAuto(false); setMode(k) }
   return (
     <section className="band heights" id="altezze">
       <motion.div className="heights-head" {...reveal}>
@@ -167,14 +210,14 @@ function Heights() {
       </motion.div>
       <div className="toggle" role="radiogroup" aria-label="Posizione di sonno">
         {Object.entries(MODES).map(([k, m]) => (
-          <button key={k} role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>
+          <button key={k} role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} onClick={() => pick(k)}>
             {mode === k && <motion.span layoutId="pill" className="pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             <span className="lbl">{m.label}</span>
             <span className="cm">{m.cm} cm</span>
           </button>
         ))}
       </div>
-      <div className="heights-pic"><Section mode={mode} /></div>
+      <motion.div className="heights-pic" {...reveal}><Section mode={mode} /></motion.div>
       <AnimatePresence mode="wait">
         <motion.p key={mode} className="heights-text" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
           {MODES[mode].text}
@@ -197,6 +240,7 @@ function Materials() {
       <dl className="specs">
         {specs.map(([t, d], i) => (
           <motion.div key={t} {...reveal} transition={{ ...reveal.transition, delay: i * 0.06 }}>
+            <motion.span className="rule" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.12, duration: 1, ease: calm }} />
             <dt>{t}</dt><dd>{d}</dd>
           </motion.div>
         ))}
@@ -214,9 +258,9 @@ function Colors({ color, setColor }) {
         <p>Scegli la federa che sta meglio con la tua camera. La scelta resta per l’ordine.</p>
         <div className="swatches" role="radiogroup" aria-label="Colore">
           {COLORS.map(x => (
-            <button key={x.id} role="radio" aria-checked={x.id === color} className="sw" onClick={() => setColor(x.id)}>
+            <motion.button key={x.id} role="radio" aria-checked={x.id === color} className="sw" onClick={() => setColor(x.id)} whileHover={{ y: -3 }} whileTap={{ scale: 0.92 }}>
               <span className="dot" style={{ background: x.hex }} />{x.name}
-            </button>
+            </motion.button>
           ))}
         </div>
       </motion.div>
@@ -244,12 +288,12 @@ function Offers({ color, setColor, add }) {
       </motion.div>
       <div className="cards">
         {OFFERS.map((o, i) => (
-          <motion.article key={o.id} className={`card${o.tag ? ' feat' : ''}`} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }}>
+          <motion.article key={o.id} className={`card${o.tag ? ' feat' : ''}`} {...reveal} {...lift} transition={{ ...reveal.transition, delay: i * 0.1 }}>
             <header>
               <h3>{o.title}</h3>
               {o.tag && <span className="tag">{o.tag}</span>}
             </header>
-            <p className="price">{eur(o.price)}</p>
+            <p className="price"><CountUp value={o.price} /></p>
             <p className="per">{o.pillows > 1 ? `${eur(o.price / o.pillows)} a cuscino` : 'Spedizione gratuita inclusa'}</p>
             <ul className="gifts">{o.gifts.map(g => <li key={g}>{g}</li>)}</ul>
             <button className="btn wide" onClick={() => onAdd(o)}>
@@ -353,7 +397,7 @@ export default function App() {
   const [items, setItems] = useState([])
   const [open, setOpen] = useState(false)
   const [bar, setBar] = useState(false)
-  const { scrollY } = useScroll()
+  const { scrollY, scrollYProgress } = useScroll()
   useMotionValueEvent(scrollY, 'change', v => setBar(v > 520))
 
   const add = o => {
@@ -368,6 +412,7 @@ export default function App() {
 
   return (
     <>
+      <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
       <Header count={count} openCart={() => setOpen(true)} />
       <main>
         <Hero />

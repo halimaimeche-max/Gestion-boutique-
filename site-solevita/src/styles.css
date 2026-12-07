@@ -62,12 +62,13 @@ p { margin: 0 }
 .hero > * { margin: 0 }
 .hero { max-width: none }
 .hero-text { display: grid; gap: 28px }
-.w { display: inline-block; margin-right: 0.24em }
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-right: 0.24em }
+.w { display: inline-block; transform-origin: left bottom }
 .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--mute); max-width: 46ch }
 .hero-cta { display: grid; gap: 16px; justify-items: start }
 .assure { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; font-size: 15px }
 .assure li::before { content: '✓'; margin-right: 6px; color: var(--accent) }
-.hero-pic { background: var(--sky); border-radius: 28px; padding: clamp(20px, 3vw, 40px) clamp(12px, 2vw, 24px) 20px; display: grid; gap: 10px }
+.hero-pic { position: relative; background: var(--sky); border-radius: 28px; padding: clamp(20px, 3vw, 40px) clamp(12px, 2vw, 24px) 20px; display: grid; gap: 10px }
 .caption { font-size: 14px; color: var(--mute); text-align: center }
 .key-bent, .key-align { display: inline-block; width: 18px; height: 0; vertical-align: middle; border-top: 2px dashed var(--warn) }
 .key-align { border-top: 3px solid var(--accent) }
@@ -195,3 +196,10 @@ details p { padding: 0 0 22px; color: var(--mute); max-width: 62ch }
   .sticky { display: flex }
   .hero-cta .btn { width: 100% }
 }
+
+.chip { justify-self: center; padding: 6px 16px; border-radius: 99px; background: var(--bg); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums }
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30; background: var(--accent); transform-origin: 0 50% }
+.specs > div { position: relative }
+.specs dt { border-top: 0 !important }
+.rule { display: block; height: 2px; background: var(--ink); transform-origin: left; margin-bottom: 0 }
+.cmp, .card { will-change: transform }
